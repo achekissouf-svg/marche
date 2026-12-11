@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin – Novera Market</title>
+<style>
+:root{--ink:#14213D;--bg:#F4F6FB;--accent:#FF6B1A;--line:#DDE2EE;--muted:#5B6580;--red:#D92D20}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.wrap{max-width:900px;margin:auto;padding:16px}
+h1{font-size:1.4rem}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 16px;font-weight:700;background:var(--ink);color:#fff}
+button.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.del{background:#fff;color:var(--red);border:1px solid var(--line)}
+.msg{margin-top:10px;font-size:.9rem;color:var(--muted)}
+.msg.err{color:var(--red)}
+.item{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item img,.item .ph{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#EEF1F8;display:grid;place-items:center;font-weight:800;color:#B6BFD6}
+.item small{color:var(--muted)}
+.btns{display:flex;gap:6px}
+.preview{width:90px;height:90px;object-fit:cover;border-radius:8px;margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body><div class="wrap">
+<header><h1>Admin · Novera Market</h1><button class="alt" id="out" hidden>Déconnexion</button></header>
+
+<div class="box" id="nocfg" hidden>Firebase n'est pas configuré. Remplissez <b>firebase-config.js</b> (voir le guide), puis rechargez cette page.</div>
+
+<div class="box" id="login" hidden>
+  <label for="em">Email</label><input id="em" type="email" autocomplete="username">
+  <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password">
+  <p><button id="go" style="margin-top:12px">Se connecter</button></p>
+  <p class="msg err" id="lerr"></p>
+</div>
+
+<div id="app" hidden>
+  <div class="box">
+    <h1 id="ftitle">Ajouter un produit</h1>
+    <label for="nom">Nom du produit</label><input id="nom">
+    <div class="two">
+      <div><label for="marque">Marque</label><input id="marque"></div>
+      <div><label for="cat">Catégorie</label><input id="cat" list="cats"><datalist id="cats"></datalist></div>
+    </div>
+    <div class="two">
+      <div><label for="prix">Prix (FCFA)</label><input id="prix" type="number" min="0"></div>
+      <div><label for="old">Ancien prix (promo, optionnel)</label><input id="old" type="number" min="0"></div>
+    </div>
+    <label for="file">Photo (depuis le téléphone ou l'ordinateur)</label><input id="file" type="file" accept="image/*">
+    <img class="preview" id="prev" alt="" hidden>
+    <label><input id="stock" type="checkbox" checked style="width:auto"> Disponible en stock</label>
+    <p style="margin-top:12px;display:flex;gap:8px"><button id="save">Enregistrer</button><button class="alt" id="reset">Annuler</button></p>
+    <p class="msg" id="msg"></p>
+  </div>
+  <div class="box"><h1>Produits (<span id="n">0</span>)</h1><div id="list"></div>
+    <p style="margin-top:12px"><button class="alt" id="seed" hidden>Importer les produits d'exemple</button></p></div>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  if(!window.FIREBASE_CONFIG){$('nocfg').hidden=false;return}
+  firebase.initializeApp(window.FIREBASE_CONFIG);
+  var auth=firebase.auth(), col=firebase.firestore().collection('produits'), items=[], editId=null, img='';
+  var say=function(t,e){$('msg').textContent=t;$('msg').className='msg'+(e?' err':'')};
+
+  auth.onAuthStateChanged(function(u){
+    $('login').hidden=!!u; $('app').hidden=!u; $('out').hidden=!u;
+    if(u) refresh();
+  });
+  $('go').onclick=function(){
+    $('lerr').textContent='';
+    auth.signInWithEmailAndPassword($('em').value,$('pw').value).catch(function(){$('lerr').textContent='Email ou mot de passe incorrect.'});
+  };
+  $('out').onclick=function(){auth.signOut()};
+
+  // Redimensionne la photo (700 px max, JPEG) pour qu'elle reste légère et gratuite à stocker
+  $('file').onchange=function(){
+    var f=this.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){var im=new Image(); im.onload=function(){
+      var s=Math.min(1,700/Math.max(im.width,im.height)), c=document.createElement('canvas');
+      c.width=im.width*s; c.height=im.height*s; c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      img=c.toDataURL('image/jpeg',.75); $('prev').src=img; $('prev').hidden=false;
+    }; im.src=r.result}; r.readAsDataURL(f);
+  };
+
+  function refresh(){
+    col.get().then(function(s){
+      items=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});
+      $('n').textContent=items.length; $('seed').hidden=items.length>0;
+      $('cats').innerHTML=''; [...new Set(items.map(function(p){return p.categorie}))].forEach(function(c){var o=document.createElement('option');o.value=c;$('cats').appendChild(o)});
+      var L=$('list'); L.innerHTML='';
+      items.forEach(function(p){
+        var d=document.createElement('div'); d.className='item';
+        var th=p.image?document.createElement('img'):document.createElement('div');
+        if(p.image) th.src=p.image; else {th.className='ph'; th.textContent=(p.marque||'?').charAt(0)}
+        var t=document.createElement('div'); var b=document.createElement('b'); b.textContent=p.nom; var sm=document.createElement('small');
+        sm.textContent=p.marque+' · '+p.categorie+' · '+Number(p.prix).toLocaleString('fr-FR')+' FCFA'+(p.stock===false?' · Rupture':'');
+        t.appendChild(b); t.appendChild(document.createElement('br')); t.appendChild(sm);
+        var bt=document.createElement('div'); bt.className='btns';
+        var e=document.createElement('button'); e.className='alt'; e.textContent='Modifier'; e.onclick=function(){edit(p)};
+        var x=document.createElement('button'); x.className='del'; x.textContent='Supprimer';
+        x.onclick=function(){ if(confirm('Supprimer « '+p.nom+' » ?')) col.doc(p.id).delete().then(refresh) };
+        bt.appendChild(e); bt.appendChild(x); d.appendChild(th); d.appendChild(t); d.appendChild(bt); L.appendChild(d);
+      });
+    }).catch(function(){say("Lecture impossible : vérifiez les règles Firestore.",true)});
+  }
+
+  function edit(p){
+    editId=p.id; img=p.image||''; $('ftitle').textContent='Modifier le produit';
+    $('nom').value=p.nom; $('marque').value=p.marque; $('cat').value=p.categorie; $('prix').value=p.prix;
+    $('old').value=p.ancienPrix||''; $('stock').checked=p.stock!==false; $('prev').src=img; $('prev').hidden=!img;
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function reset(){
+    editId=null; img=''; $('ftitle').textContent='Ajouter un produit';
+    ['nom','marque','cat','prix','old'].forEach(function(i){$(i).value=''}); $('file').value=''; $('prev').hidden=true; $('stock').checked=true;
+  }
+  $('reset').onclick=function(){reset();say('')};
+
+  $('save').onclick=function(){
+    var d={nom:$('nom').value.trim(),marque:$('marque').value.trim(),categorie:$('cat').value.trim(),prix:Number($('prix').value),
+      ancienPrix:Number($('old').value)||0,image:img,stock:$('stock').checked};
+    if(!d.nom||!d.marque||!d.categorie||!(d.prix>0)){say('Remplissez le nom, la marque, la catégorie et le prix.',true);return}
+    var op=editId?col.doc(editId).set(d):col.add(d);
+    op.then(function(){say('Produit enregistré.');reset();refresh()}).catch(function(){say("Enregistrement refusé : vérifiez que vous êtes connecté avec l'email autorisé.",true)});
+  };
+
+  $('seed').onclick=function(){
+    fetch('produits.json').then(function(r){return r.json()}).then(function(d){
+      var b=firebase.firestore().batch(); d.produits.forEach(function(p){b.set(col.doc(),p)});
+      return b.commit()}).then(refresh).catch(function(){say("Import impossible.",true)});
+  };
+})();
+</script>
+</body>
+</html>

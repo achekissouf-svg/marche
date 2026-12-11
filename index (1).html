@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novera Market – Toutes vos marques à Abidjan</title>
+<meta name="description" content="Novera Market : électronique, mode, beauté, maison. Commandez en un clic via WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213D;--bg:#F4F6FB;--card:#fff;--accent:#FF6B1A;--accent-d:#D9550C;--line:#DDE2EE;--muted:#5B6580;--wa:#1FA855}
+*{box-sizing:border-box;margin:0}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+h1,h2,.logo{font-family:'Bricolage Grotesque',sans-serif}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{background:var(--ink);color:#fff;position:sticky;top:0;z-index:20}
+.bar{max-width:1100px;margin:auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:1.4rem;font-weight:800;letter-spacing:-.5px}
+.logo span{color:var(--accent)}
+.cart-btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700}
+.cart-btn:hover{background:var(--accent-d)}
+.hero{background:var(--ink);color:#fff;padding:8px 16px 36px}
+.hero div{max-width:1100px;margin:auto}
+.hero h1{font-size:clamp(1.9rem,6vw,3.4rem);line-height:1.05;font-weight:800;max-width:14ch;letter-spacing:-1px}
+.hero p{margin-top:12px;color:#B8C2DC;max-width:46ch}
+.tools{max-width:1100px;margin:-20px auto 0;padding:0 16px;display:grid;gap:10px;grid-template-columns:1fr 180px}
+.tools input,.tools select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+.chips{max-width:1100px;margin:14px auto 0;padding:0 16px;display:flex;gap:8px;overflow-x:auto}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 16px;white-space:nowrap;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+main{max-width:1100px;margin:16px auto 60px;padding:0 16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{aspect-ratio:1;display:grid;place-items:center;font-size:3.6rem;background:linear-gradient(135deg,#E8ECF8,#F9E6DA)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.info{padding:12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.brand{font-size:.78rem;color:var(--muted)}
+.name{font-weight:700;font-size:.95rem}
+.price{font-weight:700;color:var(--accent-d);margin:4px 0 8px}
+.add{margin-top:auto;border:0;background:var(--ink);color:#fff;border-radius:10px;padding:10px;font-weight:700}
+.add:hover{background:var(--accent)}
+.empty{padding:40px 0;text-align:center;color:var(--muted)}
+#overlay{position:fixed;inset:0;background:rgba(10,15,30,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(400px,100%);background:#fff;z-index:40;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+body.open #overlay{opacity:1;pointer-events:auto}
+body.open #drawer{transform:none}
+.d-head{display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--line)}
+.d-head button{background:none;border:0;font-size:1.6rem}
+#items{flex:1;overflow:auto;padding:8px 16px}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row small{color:var(--muted)}
+.qty{display:flex;align-items:center;gap:8px;grid-column:1/3}
+.qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:700}
+.qty .del{margin-left:auto;width:auto;padding:0 10px;color:#B3261E;border-color:transparent}
+.d-foot{padding:16px;border-top:1px solid var(--line);display:grid;gap:10px}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:1.15rem}
+.d-foot input{padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.order{background:var(--wa);color:#fff;border:0;border-radius:12px;padding:14px;font-weight:700;font-size:1rem}
+.order:disabled{opacity:.5;cursor:not-allowed}
+.wa-float{position:fixed;left:16px;bottom:16px;background:var(--wa);color:#fff;text-decoration:none;border-radius:99px;padding:12px 18px;font-weight:700;z-index:10;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+footer{text-align:center;color:var(--muted);padding:24px 16px 80px;font-size:.9rem}
+@media(max-width:480px){.tools{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo">Novera<span>Market</span></div>
+  <button class="cart-btn" id="openCart">Panier (<span id="count">0</span>)</button>
+</div></header>
+
+<section class="hero"><div>
+  <h1>Toutes vos marques, livrées à Abidjan.</h1>
+  <p>Choisissez vos produits, envoyez la commande sur WhatsApp. Pas de compte à créer.</p>
+</div></section>
+
+<div class="tools">
+  <input id="q" type="search" placeholder="Rechercher un produit ou une marque" aria-label="Rechercher">
+  <select id="brand" aria-label="Filtrer par marque"><option value="">Toutes les marques</option></select>
+</div>
+<div class="chips" id="chips" role="group" aria-label="Catégories"></div>
+
+<main><div class="grid" id="grid"></div><p class="empty" id="empty" hidden>Aucun produit trouvé. Essayez un autre mot ou une autre catégorie.</p></main>
+
+<aside id="drawer" aria-label="Panier" aria-hidden="true">
+  <div class="d-head"><h2>Votre panier</h2><button id="closeCart" aria-label="Fermer le panier">×</button></div>
+  <div id="items"></div>
+  <div class="d-foot">
+    <div class="total"><span>Total</span><span id="total">0 FCFA</span></div>
+    <input id="cname" placeholder="Votre nom" aria-label="Votre nom">
+    <input id="caddr" placeholder="Quartier / adresse de livraison" aria-label="Adresse de livraison">
+    <button class="order" id="order" disabled>Commander sur WhatsApp</button>
+  </div>
+</aside>
+<div id="overlay"></div>
+<a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener">WhatsApp</a>
+<footer>© <span id="year"></span> Novera Market · Abidjan, Côte d'Ivoire</footer>
+
+<script>
+(function(){
+  var DATA={produits:[],boutique:{}}, cart={}, cat='Tous';
+  var $=function(id){return document.getElementById(id)};
+  var fmt=function(n){return n.toLocaleString('fr-FR').replace(/\u202f/g,' ')+' FCFA'};
+
+  // Panier sauvegardé dans le navigateur (LocalStorage)
+  function load(){try{cart=JSON.parse(localStorage.getItem('novera_cart'))||{}}catch(e){cart={}}}
+  function save(){try{localStorage.setItem('novera_cart',JSON.stringify(cart))}catch(e){}}
+
+  // Les produits viennent de produits.json : modifiez ce fichier pour changer le catalogue
+  fetch('produits.json').then(function(r){return r.json()}).then(function(d){
+    DATA=d; $('waFloat').href='https://wa.me/'+d.boutique.whatsapp;
+    var brands=[...new Set(d.produits.map(function(p){return p.marque}))].sort();
+    brands.forEach(function(b){var o=document.createElement('option');o.value=o.textContent=b;$('brand').appendChild(o)});
+    var cats=['Tous'].concat([...new Set(d.produits.map(function(p){return p.categorie}))]);
+    cats.forEach(function(c){var b=document.createElement('button');b.className='chip';b.textContent=c;b.setAttribute('aria-pressed',c==='Tous');
+      b.onclick=function(){cat=c;[].forEach.call($('chips').children,function(x){x.setAttribute('aria-pressed',x===b)});render()};$('chips').appendChild(b)});
+    load(); render(); renderCart();
+  }).catch(function(){
+    $('empty').hidden=false;
+    $('empty').textContent="Impossible de charger produits.json. Ouvrez le site via GitHub Pages ou l'extension Live Server de VS Code.";
+  });
+
+  function render(){
+    var q=$('q').value.trim().toLowerCase(), br=$('brand').value, g=$('grid'); g.innerHTML='';
+    var list=DATA.produits.filter(function(p){
+      return (cat==='Tous'||p.categorie===cat)&&(!br||p.marque===br)&&(!q||(p.nom+' '+p.marque).toLowerCase().indexOf(q)>-1)});
+    $('empty').hidden=list.length>0; if(list.length) $('empty').textContent='';
+    list.forEach(function(p){
+      var c=document.createElement('article'); c.className='card';
+      var t=p.image?'<img src="'+p.image+'" alt="'+p.nom+'" loading="lazy">':'<span aria-hidden="true">'+(p.emoji||'🛍️')+'</span>';
+      c.innerHTML='<div class="thumb">'+t+'</div><div class="info"><span class="brand">'+p.marque+'</span><span class="name">'+p.nom+'</span><span class="price">'+fmt(p.prix)+'</span><button class="add">Ajouter au panier</button></div>';
+      c.querySelector('.add').onclick=function(){cart[p.id]=(cart[p.id]||0)+1;save();renderCart();toggle(true)};
+      g.appendChild(c);
+    });
+  }
+
+  function renderCart(){
+    var box=$('items'), total=0, n=0; box.innerHTML='';
+    Object.keys(cart).forEach(function(id){
+      var p=DATA.produits.find(function(x){return x.id==id}); if(!p){delete cart[id];return}
+      var q=cart[id]; total+=p.prix*q; n+=q;
+      var r=document.createElement('div'); r.className='row';
+      r.innerHTML='<div><strong>'+p.nom+'</strong><br><small>'+p.marque+' · '+fmt(p.prix)+'</small></div><strong>'+fmt(p.prix*q)+'</strong>'+
+        '<div class="qty"><button aria-label="Moins">−</button><span>'+q+'</span><button aria-label="Plus">+</button><button class="del">Retirer</button></div>';
+      var b=r.querySelectorAll('button');
+      b[0].onclick=function(){cart[id]>1?cart[id]--:delete cart[id];save();renderCart()};
+      b[1].onclick=function(){cart[id]++;save();renderCart()};
+      b[2].onclick=function(){delete cart[id];save();renderCart()};
+      box.appendChild(r);
+    });
+    if(!n) box.innerHTML='<p class="empty">Votre panier est vide. Ajoutez un produit pour commencer.</p>';
+    $('count').textContent=n; $('total').textContent=fmt(total); $('order').disabled=!n;
+  }
+
+  // Le bouton ouvre WhatsApp avec la commande déjà écrite
+  $('order').onclick=function(){
+    var lines=['Bonjour Novera Market, je veux commander :',''], total=0;
+    Object.keys(cart).forEach(function(id){var p=DATA.produits.find(function(x){return x.id==id});
+      lines.push('• '+cart[id]+' x '+p.nom+' ('+p.marque+') = '+fmt(p.prix*cart[id])); total+=p.prix*cart[id]});
+    lines.push('','Total : '+fmt(total));
+    if($('cname').value) lines.push('Nom : '+$('cname').value);
+    if($('caddr').value) lines.push('Livraison : '+$('caddr').value);
+    window.open('https://wa.me/'+DATA.boutique.whatsapp+'?text='+encodeURIComponent(lines.join('\n')),'_blank');
+  };
+
+  function toggle(o){document.body.classList.toggle('open',o);$('drawer').setAttribute('aria-hidden',!o)}
+  $('openCart').onclick=function(){toggle(true)};
+  $('closeCart').onclick=$('overlay').onclick=function(){toggle(false)};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')toggle(false)});
+  $('q').oninput=$('brand').onchange=render;
+  $('year').textContent=new Date().getFullYear();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "boutique": { "nom": "Novera Market", "whatsapp": "2250702448592", "devise": "FCFA" },
+  "produits": [
+    { "id": 1, "nom": "Écouteurs sans fil", "marque": "Samsung", "categorie": "Électronique", "prix": 15000, "emoji": "🎧", "image": "" },
+    { "id": 2, "nom": "Chargeur rapide 25W", "marque": "Samsung", "categorie": "Électronique", "prix": 8000, "emoji": "🔌", "image": "" },
+    { "id": 3, "nom": "Montre connectée", "marque": "Xiaomi", "categorie": "Électronique", "prix": 25000, "emoji": "⌚", "image": "" },
+    { "id": 4, "nom": "Baskets running", "marque": "Nike", "categorie": "Mode", "prix": 35000, "emoji": "👟", "image": "" },
+    { "id": 5, "nom": "T-shirt coton", "marque": "Adidas", "categorie": "Mode", "prix": 10000, "emoji": "👕", "image": "" },
+    { "id": 6, "nom": "Sac à dos", "marque": "Nike", "categorie": "Mode", "prix": 18000, "emoji": "🎒", "image": "" },
+    { "id": 7, "nom": "Crème hydratante", "marque": "Nivea", "categorie": "Beauté", "prix": 3500, "emoji": "🧴", "image": "" },
+    { "id": 8, "nom": "Parfum 50ml", "marque": "Dior", "categorie": "Beauté", "prix": 45000, "emoji": "🌸", "image": "" },
+    { "id": 9, "nom": "Mixeur 1,5L", "marque": "Moulinex", "categorie": "Maison", "prix": 22000, "emoji": "🥤", "image": "" },
+    { "id": 10, "nom": "Ventilateur sur pied", "marque": "Binatone", "categorie": "Maison", "prix": 20000, "emoji": "🌀", "image": "" },
+    { "id": 11, "nom": "Casserole inox", "marque": "Tefal", "categorie": "Maison", "prix": 12000, "emoji": "🍲", "image": "" },
+    { "id": 12, "nom": "Lait en poudre 900g", "marque": "Nido", "categorie": "Alimentation", "prix": 6500, "emoji": "🥛", "image": "" }
+  ]
+}
